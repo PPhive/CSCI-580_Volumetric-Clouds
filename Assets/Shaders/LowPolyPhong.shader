@@ -81,9 +81,34 @@ Shader "Custom/LowPolyPhong"
             }
 
             // Fragment shader, returns a color
-            half4 frag(Varyings IN) : SV_Target {
-                half4 color = 0;
+            float4 frag(Varyings IN) : SV_Target {
+                float4 color = 0;
+                float3 diffuse = 0;
 
+                // Ambient
+                float3 ambient = _ColorAmbient * _AmbientIntensity * _AmbientColor;
+
+                // Assuming sunlight is the only correct source
+                Light sunlight = GetMainLight();
+                float3 lightVector = sunlight.direction;
+
+                // Diffuse
+                float diffuseIntensity = dot(normalize(IN.worldSpaceNormal), normalize(lightVector));
+                diffuse += _ColorDiffuse * diffuseIntensity * sunlight.color;
+
+                // Specualar
+                float3 specular = 0;
+
+                float3 viewVector = GetCameraPositionWS() - IN.worldSpacePos;
+                float3 reflection = 2.0 * dot(normalize(lightVector), normalize(IN.worldSpaceNormal)) * normalize(IN.worldSpaceNormal) - normalize(lightVector);
+                float reflectDotView = dot(normalize(reflection), normalize(viewVector));
+
+                if (reflectDotView > 0){
+                    float intensity = pow(reflectDotView, _SpecularPower);
+                    specular += _ColorSpecular * intensity * sunlight.color;
+                }
+
+                color = float4(ambient + diffuse + specular, 1);
                 return color;
             }
 
