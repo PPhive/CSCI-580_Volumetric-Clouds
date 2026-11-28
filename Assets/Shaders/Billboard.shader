@@ -10,7 +10,7 @@ Shader "Assets/Shader/Billboard.shader"
 
     SubShader
     {
-        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" }
+        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent" }
 
         Pass
         {
@@ -51,10 +51,23 @@ Shader "Assets/Shader/Billboard.shader"
             Varyings vert(Attributes IN)
             {
                 Varyings OUT;
-                OUT.positionHCS = TransformObjectToHClip(IN.positionOS.xyz);
-                // The TRANSFORM_TEX macro performs the tiling and offset
-                // transformation.
-                OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
+
+                float4 origin = float4(0, 0, 0, 1);
+                float4 world_origin = mul(UNITY_MATRIX_M, origin);
+                float4 view_origin = mul(UNITY_MATRIX_V, world_origin);
+                float4 world_to_view_translation = view_origin - world_origin;
+
+                float4 world_pos = mul(UNITY_MATRIX_M, IN.positionOS);
+                float4 view_pos = world_pos + world_to_view_translation;
+                float4 clip_pos = mul(UNITY_MATRIX_P, view_pos);
+
+                // IN.positionOS = clip_pos;
+
+                // OUT.positionHCS = TransformObjectToHClip(IN.positionOS.xyz);
+                // // The TRANSFORM_TEX macro performs the tiling and offset
+                // // transformation.
+                // OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
+                OUT.positionHCS = clip_pos;
                 return OUT;
             }
 
