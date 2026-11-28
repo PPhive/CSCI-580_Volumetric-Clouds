@@ -21,13 +21,8 @@ public class UVLowPolyMesh : MonoBehaviour
     int northPoleYPos = 1;
     int southPoleYPos = -1;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
+    public static Mesh SphereMesh(int numMeridians, int numParallels, int northPoleYPos, int southPoleYPos){
         Mesh mesh = new Mesh();
-
-        // Assign the mesh that was allocated to MeshFilter
-        GetComponent<MeshFilter>().mesh = mesh;
 
         // Vertices
         Vector3 northPolePos = new Vector3(0, northPoleYPos, 0 );
@@ -105,6 +100,17 @@ public class UVLowPolyMesh : MonoBehaviour
         // Calcualte normals
         // https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/mesh/recalculatenormals
         mesh.RecalculateNormals();
+
+        return mesh;
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        Mesh mesh = SphereMesh(numMeridians, numParallels, northPoleYPos, southPoleYPos);
+
+        // Assign the mesh that was allocated to MeshFilter
+        GetComponent<MeshFilter>().mesh = mesh;
     }
 
     // Update is called once per frame
