@@ -94,7 +94,10 @@ Shader "Custom/LowPolyPhong"
 
                 // Diffuse
                 float diffuseIntensity = dot(normalize(IN.worldSpaceNormal), normalize(lightVector));
-                diffuse += _ColorDiffuse * diffuseIntensity * sunlight.color;
+                if (diffuseIntensity > 0){
+                    diffuse += _ColorDiffuse * diffuseIntensity * sunlight.color;
+                }
+                
 
                 // Specualar
                 float3 specular = 0;
