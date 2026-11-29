@@ -72,7 +72,14 @@ Shader "Custom/LowPolyPhong"
                 OUT.worldSpacePos = positions.positionWS.xyz;
 
                 // Converts object space normal to tangent, bitangent, and world space normal
-                VertexNormalInputs normals = GetVertexNormalInputs(IN.objectSpaceNormal);
+
+                // Cover edges - LERP Normals
+                // Lerp(normal from current sphere's center, normal from cloud's center (origin))
+                float3 normalFromSphereCenter = normalize(IN.objectSpaceNormal.xyz);
+                float3 normalFromCloudCenter = normalize(IN.objectSpacePos.xyz);
+                float3 objectSpaceLerpedNormal = lerp(normalFromSphereCenter, normalFromCloudCenter, 0.80);
+
+                VertexNormalInputs normals = GetVertexNormalInputs(objectSpaceLerpedNormal);
 
                 // Only need world space normal
                 OUT.worldSpaceNormal = normals.normalWS;
