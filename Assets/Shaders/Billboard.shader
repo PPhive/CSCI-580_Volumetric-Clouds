@@ -14,7 +14,10 @@ Shader "Assets/Shader/Billboard.shader"
 
         Pass
         {
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
             HLSLPROGRAM
+
             #pragma vertex vert
             #pragma fragment frag
 
@@ -66,7 +69,7 @@ Shader "Assets/Shader/Billboard.shader"
                 // OUT.positionHCS = TransformObjectToHClip(IN.positionOS.xyz);
                 // // The TRANSFORM_TEX macro performs the tiling and offset
                 // // transformation.
-                // OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
+                OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
                 OUT.positionHCS = clip_pos;
                 return OUT;
             }
