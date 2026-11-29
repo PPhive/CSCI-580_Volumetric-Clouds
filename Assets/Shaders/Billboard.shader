@@ -79,6 +79,11 @@ Shader "Assets/Shader/Billboard.shader"
                 // The SAMPLE_TEXTURE2D marco samples the texture with the given
                 // sampler.
                 half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
+                
+                float distanceFromCenter = length(IN.uv - float2(0.5, 0.5));
+                color.a *= 1.0 - smoothstep(0.2, 0.5, distanceFromCenter);
+
+
                 return color;
             }
             ENDHLSL
