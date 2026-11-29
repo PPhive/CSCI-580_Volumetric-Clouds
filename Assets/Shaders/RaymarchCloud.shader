@@ -7,6 +7,9 @@
 Shader "Custom/RaymarchCloud"{
     Properties{
         _DensityTexture ("Density Texture", 3D) = "" {}
+        _ClusterTopTexture ("Cluster Top Texture", 2D) = "" {}
+        _ClusterBotTexture ("Cluster Bottom Texture", 2D) = "" {}
+
         _CloudColor ("Cloud Color", Color) = (1, 1, 1, 1)
 
         [Header(Noise)]
@@ -19,6 +22,7 @@ Shader "Custom/RaymarchCloud"{
         [Header(Shape)]
         _BottomFade ("Bottom Fade (fraction of box height)", Range(0.01, 0.5)) = 0.1
         _TopFadeStart ("Top Fade Start (fraction of box height)", Range(0, 0.99)) = 0.4
+        _ClusterScale ("Cluster Scale", Float) = 0.001
 
         [Header(Density)]
         _DensityThreshold ("Density Threshold", Range(0, 1)) = 0.35
@@ -68,6 +72,12 @@ Shader "Custom/RaymarchCloud"{
             TEXTURE3D(_DensityTexture);
             SAMPLER(sampler_DensityTexture);
 
+            TEXTURE2D(_ClusterTopTexture);
+            SAMPLER(sampler_ClusterTopTexture);
+
+            TEXTURE2D(_ClusterBotTexture);
+            SAMPLER(sampler_ClusterBotTexture);
+
             CBUFFER_START(UnityPerMaterial)
                 float4 _CloudColor;
                 float _ShapeScale;
@@ -76,6 +86,7 @@ Shader "Custom/RaymarchCloud"{
                 float _DetailFadeDistance;
                 float _BottomFade;
                 float _TopFadeStart;
+                float _ClusterScale;
                 float _DensityThreshold;
                 float _DensityMultiplier;
                 float _EdgeFade;
@@ -89,6 +100,7 @@ Shader "Custom/RaymarchCloud"{
                 float _LightMaxDistance;
                 float _JitterStrength;
                 float _ShapeRoughness;
+
             CBUFFER_END
 
             struct Attributes{
@@ -140,7 +152,56 @@ Shader "Custom/RaymarchCloud"{
                 return 1.0 - SAMPLE_TEXTURE3D_LOD(_DensityTexture, sampler_DensityTexture, p, 0).r;
             }
 
-            float SampleDensity(float3 posOS, float3 objScale, float detailWeight){
+            float Cluster(float3 p)
+            {
+                 //+0.5 cuz sam made object-space coordiate -0.5 to 0.5
+                float3 posWS = TransformObjectToWorld(p);
+                float2 uv = posWS.xz * _ClusterScale;
+                float height = p.y + 0.5;
+
+                //Initialize output.
+                float output = 0;
+
+                //texture, sampler, uv, mipmapLayer. Result is a color so we grabbing r
+                float top = SAMPLE_TEXTURE2D_LOD(_ClusterTopTexture, sampler_ClusterTopTexture, uv, 0).a; //Yeah I made the combined texture store noise in a.
+                float bot = SAMPLE_TEXTURE2D_LOD(_ClusterBotTexture, sampler_ClusterBotTexture, uv, 0).r; //But other ones are stored in r.
+
+                bot = bot * 0.5;
+                top = top * 0.7 + 0.6;
+
+                float bottomFade = smoothstep(bot, bot + 0.2, height);
+                float topFade = 1.0 - smoothstep(top - 0.2, top, height);
+
+                return bottomFade * topFade;
+            }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+            float SampleDensity(float3 posOS, float3 objScale, float detailWeight)
+            {
                 float3 posWS = TransformObjectToWorld(posOS);
 
                 // We have 3 octaves of inverted Worley (big + medium + small), weights 1, r, r^2
@@ -153,6 +214,8 @@ Shader "Custom/RaymarchCloud"{
                 shape /= (1.0 + r + r * r);
 
                 shape *= HeightGradient(posOS.y + 0.5);
+
+                shape *= Cluster(posOS);
 
                 float density = shape - _DensityThreshold;
 

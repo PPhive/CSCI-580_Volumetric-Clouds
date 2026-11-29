@@ -30,7 +30,7 @@ public class PerlinNoiseGenerator : MonoBehaviour
     public Texture2D texture2Db;
     public Texture2D texture2Dc;
 
-    public Texture2D texture3D;
+    public Texture2D texture2DBot;
 
 
     private void Awake()
@@ -38,8 +38,11 @@ public class PerlinNoiseGenerator : MonoBehaviour
         instance = this;
 
         GenerateMultChannelPerlinNoise();
-
         texture2D.Apply(); //Uploades to gpu memory
+
+        texture2DBot = Generate2DPerlinNoiseTexture(256, 4);
+        texture2D.Apply();
+
         if (GetComponent<Renderer>() != null)
         {
             GetComponent<Renderer>().material.SetTexture("_BaseMap", texture2D); //Sets the quad's texture to the generated texture

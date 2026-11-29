@@ -241,7 +241,7 @@ GameObject:
   - component: {fileID: 160232713}
   - component: {fileID: 160232717}
   m_Layer: 0
-  m_Name: PerlinNoiseSample
+  m_Name: PerlinNoiseGenerator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
