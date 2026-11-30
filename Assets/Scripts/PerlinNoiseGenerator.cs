@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 //This 
@@ -45,6 +46,7 @@ public class PerlinNoiseGenerator : MonoBehaviour
 
         if (GetComponent<Renderer>() != null)
         {
+            Debug.Log("check");
             GetComponent<Renderer>().material.SetTexture("_BaseMap", texture2D); //Sets the quad's texture to the generated texture
         }
     }
@@ -87,7 +89,7 @@ public class PerlinNoiseGenerator : MonoBehaviour
             for (int j = 0; j < vectors2D.GetLength(1); j++)
             {
                 //Generate a random unit vector
-                float theta = Random.Range(0, Mathf.PI * 2f); //Select random theta
+                float theta = UnityEngine.Random.Range(0, Mathf.PI * 2f); //Select random theta
                 Vector2 vector = new Vector2();
                 vector = new Vector2(Mathf.Cos(theta), Mathf.Sin(theta)); //Convert to unit vector
                 vectors2D[i, j] = vector; //point vector in that direction

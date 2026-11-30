@@ -10,11 +10,14 @@ Shader "Assets/Shader/Billboard.shader"
 
     SubShader
     {
-        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" }
+        Tags { "RenderType" = "Transparent" "RenderPipeline" = "UniversalPipeline" "Queue" = "Transparent" }
 
         Pass
         {
+            Blend SrcAlpha OneMinusSrcAlpha
+            ZWrite Off
             HLSLPROGRAM
+
             #pragma vertex vert
             #pragma fragment frag
 
@@ -51,10 +54,23 @@ Shader "Assets/Shader/Billboard.shader"
             Varyings vert(Attributes IN)
             {
                 Varyings OUT;
-                OUT.positionHCS = TransformObjectToHClip(IN.positionOS.xyz);
-                // The TRANSFORM_TEX macro performs the tiling and offset
-                // transformation.
+
+                float4 origin = float4(0, 0, 0, 1);
+                float4 world_origin = mul(UNITY_MATRIX_M, origin);
+                float4 view_origin = mul(UNITY_MATRIX_V, world_origin);
+                float4 world_to_view_translation = view_origin - world_origin;
+
+                float4 world_pos = mul(UNITY_MATRIX_M, IN.positionOS);
+                float4 view_pos = world_pos + world_to_view_translation;
+                float4 clip_pos = mul(UNITY_MATRIX_P, view_pos);
+
+                // IN.positionOS = clip_pos;
+
+                // OUT.positionHCS = TransformObjectToHClip(IN.positionOS.xyz);
+                // // The TRANSFORM_TEX macro performs the tiling and offset
+                // // transformation.
                 OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
+                OUT.positionHCS = clip_pos;
                 return OUT;
             }
 
@@ -63,6 +79,11 @@ Shader "Assets/Shader/Billboard.shader"
                 // The SAMPLE_TEXTURE2D marco samples the texture with the given
                 // sampler.
                 half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
+                
+                float distanceFromCenter = length(IN.uv - float2(0.5, 0.5));
+                color.a *= 1.0 - smoothstep(0.2, 0.5, distanceFromCenter);
+
+
                 return color;
             }
             ENDHLSL

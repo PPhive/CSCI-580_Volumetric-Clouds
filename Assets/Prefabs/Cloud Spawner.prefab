@@ -46,8 +46,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   spawnNode: {fileID: 9211088487571653732}
-  cloud_default: {fileID: 8925431059615240879, guid: eb7693f60ed1b2144b8fb96824300a96, type: 3}
-  noiseHeight: {fileID: 0}
+  cloud_default: {fileID: 8925431059615240879, guid: 873d01c38f4dd0c4b92be55fe83e9008, type: 3}
+  currentParticle: {fileID: 0}
+  perlinMultiplier: 1
+  worleyMultiplier: 10
+  noiseHighShift: 0
+  gapMultiplier: 1
+  densityMultiplier: 0.4
 --- !u!1 &9211088487571653732
 GameObject:
   m_ObjectHideFlags: 0
