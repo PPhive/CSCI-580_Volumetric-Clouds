@@ -45,6 +45,18 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _ClusterBotTexture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ClusterTexture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ClusterTopTexture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _DensityTexture:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -81,6 +93,14 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _ShapeBotTexture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ShapeTopTexture:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _SpecGlossMap:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -108,12 +128,13 @@ Material:
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
+    - _ClusterScale: 0.0003
     - _Cull: 2
     - _Cutoff: 0.5
     - _DarknessThreshold: 0.3
     - _Density: 0.18
-    - _DensityMultiplier: 2.08
-    - _DensityThreshold: 0.386
+    - _DensityMultiplier: 3.73
+    - _DensityThreshold: 0.518
     - _DetailAlbedoMapScale: 1
     - _DetailFadeDistance: 200
     - _DetailNormalMapScale: 1
@@ -133,7 +154,7 @@ Material:
     - _LightAbsorption: 1
     - _LightMaxDistance: 30
     - _LightSteps: 6
-    - _MaxSteps: 128
+    - _MaxSteps: 256
     - _Metallic: 0
     - _NumSteps: 8
     - _OcclusionStrength: 1
