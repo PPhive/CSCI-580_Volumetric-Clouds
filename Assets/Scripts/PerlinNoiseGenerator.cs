@@ -40,8 +40,8 @@ public class PerlinNoiseGenerator : MonoBehaviour
         GenerateMultChannelPerlinNoise();
         texture2D.Apply(); //Uploades to gpu memory
 
-        texture2DBot = Generate2DPerlinNoiseTexture(256, 4);
-        texture2D.Apply();
+        texture2DBot = Generate2DPerlinNoiseTexture(256, 6);
+        texture2DBot.Apply();
 
         if (GetComponent<Renderer>() != null)
         {

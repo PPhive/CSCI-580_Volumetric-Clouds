@@ -9,6 +9,7 @@ Shader "Custom/RaymarchCloud"{
         _DensityTexture ("Density Texture", 3D) = "" {}
         _ClusterTopTexture ("Cluster Top Texture", 2D) = "" {}
         _ClusterBotTexture ("Cluster Bottom Texture", 2D) = "" {}
+        _ClusterBubbleTexture ("Cluster Bubbling Texture", 2D) = "" {}
 
         _CloudColor ("Cloud Color", Color) = (1, 1, 1, 1)
 
@@ -22,7 +23,16 @@ Shader "Custom/RaymarchCloud"{
         [Header(Shape)]
         _BottomFade ("Bottom Fade (fraction of box height)", Range(0.01, 0.5)) = 0.1
         _TopFadeStart ("Top Fade Start (fraction of box height)", Range(0, 0.99)) = 0.4
-        _ClusterScale ("Cluster Scale", Float) = 0.001
+
+        //The PerlinNoise used to add details to cloud chunks making them less regular.
+        _ClusterPerlinScale ("Cluster Perlin Scale", Range(0, 1)) = 0.001
+        _ClusterPerlinHeight ("Cluster Perlin Height", Range(0, 1)) = 0.001
+        _ClusterPerlinStrength ("Cluster Perlin Strength", Range(0, 1)) = 0.001
+
+        //The WorleyNoise used to add details to cloud chunks making them bubbly.
+        _ClusterBubbleScale ("Cluster Bubble Scale", Range(0, 1)) = 0.001
+        _ClusterBubbleHeight ("Cluster Bubble Height", Range(0, 1)) = 0.001
+        _ClusterBubbleStrength ("Cluster Bubble Strength", Range(0, 1)) = 0.001
 
         [Header(Density)]
         _DensityThreshold ("Density Threshold", Range(0, 1)) = 0.35
@@ -78,29 +88,39 @@ Shader "Custom/RaymarchCloud"{
             TEXTURE2D(_ClusterBotTexture);
             SAMPLER(sampler_ClusterBotTexture);
 
-            CBUFFER_START(UnityPerMaterial)
-                float4 _CloudColor;
-                float _ShapeScale;
-                float _DetailScale;
-                float _DetailWeight;
-                float _DetailFadeDistance;
-                float _BottomFade;
-                float _TopFadeStart;
-                float _ClusterScale;
-                float _DensityThreshold;
-                float _DensityMultiplier;
-                float _EdgeFade;
-                float _LightAbsorption;
-                float _DarknessThreshold;
-                float _ForwardScattering;
-                float _PhaseStrength;
-                float _StepSize;
-                float _MaxSteps;
-                float _LightSteps;
-                float _LightMaxDistance;
-                float _JitterStrength;
-                float _ShapeRoughness;
+            TEXTURE2D(_ClusterBubbleTexture);
+            SAMPLER(sampler_ClusterBubbleTexture);
 
+            CBUFFER_START(UnityPerMaterial)
+            float4 _CloudColor;
+            float _ShapeScale;
+            float _DetailScale;
+            float _DetailWeight;
+            float _DetailFadeDistance;
+            float _BottomFade;
+            float _TopFadeStart;
+
+            float _ClusterPerlinScale;
+            float _ClusterPerlinHeight;
+            float _ClusterPerlinStrength;
+
+            float _ClusterBubbleScale;
+            float _ClusterBubbleHeight;
+            float _ClusterBubbleStrength;
+
+            float _DensityThreshold;
+            float _DensityMultiplier;
+            float _EdgeFade;
+            float _LightAbsorption;
+            float _DarknessThreshold;
+            float _ForwardScattering;
+            float _PhaseStrength;
+            float _StepSize;
+            float _MaxSteps;
+            float _LightSteps;
+            float _LightMaxDistance;
+            float _JitterStrength;
+            float _ShapeRoughness;
             CBUFFER_END
 
             struct Attributes{
@@ -152,72 +172,71 @@ Shader "Custom/RaymarchCloud"{
                 return 1.0 - SAMPLE_TEXTURE3D_LOD(_DensityTexture, sampler_DensityTexture, p, 0).r;
             }
 
-            float Cluster(float3 p)
+            float2 ClusterShells(float3 p)
             {
-                 //+0.5 cuz sam made object-space coordiate -0.5 to 0.5
-                float3 posWS = TransformObjectToWorld(p);
-                float2 uv = posWS.xz * _ClusterScale;
-                float height = p.y + 0.5;
+                float bubbleScale = pow(0.1, 1.4 + 1.2 * _ClusterBubbleScale);
+                float perlinScale = pow(0.1, 3 + 1.2 * _ClusterPerlinScale);
 
-                //Initialize output.
-                float output = 0;
+                 //+0.5 cuz wayne made object-space coordiate -0.5 to 0.5
+                float3 posWS = TransformObjectToWorld(p);
+                float2 uv = posWS.xz * perlinScale;
 
                 //texture, sampler, uv, mipmapLayer. Result is a color so we grabbing r
-                float top = SAMPLE_TEXTURE2D_LOD(_ClusterTopTexture, sampler_ClusterTopTexture, uv, 0).a; //Yeah I made the combined texture store noise in a.
-                float bot = SAMPLE_TEXTURE2D_LOD(_ClusterBotTexture, sampler_ClusterBotTexture, uv, 0).r; //But other ones are stored in r.
+                float top = SAMPLE_TEXTURE2D_LOD(_ClusterTopTexture, sampler_ClusterTopTexture, uv, 0).a; 
+                float top2 = SAMPLE_TEXTURE2D_LOD(_ClusterTopTexture, sampler_ClusterTopTexture, uv * 5 + 0.4, 0).a;
+                float bot = SAMPLE_TEXTURE2D_LOD(_ClusterBotTexture, sampler_ClusterBotTexture, uv, 0).r; //This one uses r for noise
+                float bubble = SAMPLE_TEXTURE2D_LOD(_ClusterBubbleTexture, sampler_ClusterBubbleTexture, posWS.xz * bubbleScale, 0).a;
+                
+                bot = 0.3 * bot;
+                //top = top * _ClusterPerlinStrength + _ClusterPerlinHeight - (bubble - _ClusterBubbleHeight) * _ClusterBubbleStrength - (clustering * _ClusterStrength - _ClusterHeight);
+                //top = max(top * _ClusterPerlinStrength + _ClusterPerlinHeight, _ClusterHeight + 0.5 - clustering * _ClusterStrength) - bubble / 2;
+                top = pow((top + (1 - top2) * 0.5), 0.5) * _ClusterPerlinStrength + _ClusterPerlinHeight - 0.5;
 
-                bot = bot * 0.5;
-                top = top * 0.7 + 0.6;
+                bubble = saturate(max((bubble * _ClusterBubbleStrength), _ClusterBubbleHeight));
+                bubble *= max(0, top - bot) * 0.2;
+                bot += bubble / 2;
+                top -= bubble / 2;
 
-                float bottomFade = smoothstep(bot, bot + 0.2, height);
-                float topFade = 1.0 - smoothstep(top - 0.2, top, height);
+                float2 output = float2 (bot, top);
 
-                return bottomFade * topFade;
+                return output;
             }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
             float SampleDensity(float3 posOS, float3 objScale, float detailWeight)
             {
+                //clustering
+                float2 shells = ClusterShells(posOS);
+                float height = posOS.y + 0.5;
+                //The sandwiching part,smoothstep so the edge of the cloud would be sharp.
+                //smoothstep(min, max, x); if outputs 0ir1 if x outta bound, lerp if inbound
+                float bottomFade = smoothstep(shells.x, shells.x + 0.2, height);
+                float topFade = 1.0 - smoothstep(shells.y - 0.2, shells.y, height);
+                float cluster = bottomFade * topFade;
+
+                if (cluster <= 0)
+                {
+                    return 0;   
+                }
+                //Not in cluster? No render.
+
                 float3 posWS = TransformObjectToWorld(posOS);
 
                 // We have 3 octaves of inverted Worley (big + medium + small), weights 1, r, r^2
                 // Odd frequency ratios and offsets so the octaves don't line up with each other
                 float3 p = posWS * _ShapeScale;
                 float r = _ShapeRoughness;
-                float shape = WorleyInv(p)
+                float shape =         sqrt(WorleyInv(p)) 
                             + r     * WorleyInv(p * 2.73 + float3(0.37, 0.11, 0.59))
                             + r * r * WorleyInv(p * 6.11 + float3(0.71, 0.29, 0.13));
                 shape /= (1.0 + r + r * r);
 
                 shape *= HeightGradient(posOS.y + 0.5);
+                shape *= cluster;
 
-                shape *= Cluster(posOS);
-
-                float density = shape - _DensityThreshold;
+                float coreBottomFade = smoothstep(shells.x, shells.x + 0.5, height);
+                float coreTopFade = 1.0 - smoothstep(shells.y - 0.5, shells.y, height);
+                float coreCluster = coreBottomFade * coreTopFade;
+                float density = shape - clamp(_DensityThreshold - coreCluster * 0.8, 0, 1);
 
                 if (detailWeight > 0){
                     float detail = SAMPLE_TEXTURE3D_LOD(_DensityTexture, sampler_DensityTexture, posWS * _DetailScale, 0).r;

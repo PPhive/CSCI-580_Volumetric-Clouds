@@ -667,7 +667,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3475498935267582216, guid: 775cd457376dcad4aa58b4a61310fe46, type: 3}
       propertyPath: far clip plane
-      value: 600
+      value: 1000
       objectReference: {fileID: 0}
     - target: {fileID: 5582451784292087532, guid: 775cd457376dcad4aa58b4a61310fe46, type: 3}
       propertyPath: m_Name
@@ -1538,7 +1538,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4330452022089678496, guid: 14ecc78b95869e142b2dacbfb5fa2246, type: 3}
       propertyPath: m_LocalScale.y
-      value: 100
+      value: 300
       objectReference: {fileID: 0}
     - target: {fileID: 4330452022089678496, guid: 14ecc78b95869e142b2dacbfb5fa2246, type: 3}
       propertyPath: m_LocalPosition.x
