@@ -1,4 +1,9 @@
 // This shader draws a texture on the mesh.
+// AI assistances (OpenAI ChatGPT, 2026):
+// -Assisted with world-space noise scaling, size-dependent opacity.
+// -Assisted with debugging.
+
+
 Shader "Assets/Shader/Billboard.shader"
 {
     // The _BaseMap variable is visible in the Material's Inspector, as a field
@@ -6,6 +11,7 @@ Shader "Assets/Shader/Billboard.shader"
     Properties
     {
         [MainTexture] _BaseMap("Base Map", 2D) = "white" {}
+        _WorleyMap("Worley Map", 2D) = "white" {}
     }
 
     SubShader
@@ -37,12 +43,19 @@ Shader "Assets/Shader/Billboard.shader"
                 // The uv variable contains the UV coordinate on the texture for the
                 // given vertex.
                 float2 uv           : TEXCOORD0;
+
+                // 
+                float2 noiseUV : TEXCOORD1;
+                float2 objScale : TEXCOORD2;
             };
 
             // This macro declares _BaseMap as a Texture2D object.
             TEXTURE2D(_BaseMap);
             // This macro declares the sampler for the _BaseMap texture.
             SAMPLER(sampler_BaseMap);
+
+            TEXTURE2D(_WorleyMap);
+            SAMPLER(sampler_WorleyMap);
 
             CBUFFER_START(UnityPerMaterial)
                 // The following line declares the _BaseMap_ST variable, so that you
@@ -54,6 +67,13 @@ Shader "Assets/Shader/Billboard.shader"
             Varyings vert(Attributes IN)
             {
                 Varyings OUT;
+
+                //Al-assisted
+                //-------------------------------------------
+                float2 objScale = float2(length(UNITY_MATRIX_M._m00_m10_m20), length(UNITY_MATRIX_M._m01_m11_m21));
+                OUT.objScale = objScale;
+                OUT.noiseUV = IN.uv * objScale * 0.01;
+                //-------------------------------------------
 
                 float4 origin = float4(0, 0, 0, 1);
                 float4 world_origin = mul(UNITY_MATRIX_M, origin);
@@ -78,12 +98,21 @@ Shader "Assets/Shader/Billboard.shader"
             {
                 // The SAMPLE_TEXTURE2D marco samples the texture with the given
                 // sampler.
-                half4 color = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.uv);
+                //Leo: changed uv to noiseUV which is undoes transform scale.
+                float Perlin = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.noiseUV).a;
+                float Perlin2 = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.noiseUV * 5).a;
+                float Worley = 1 - SAMPLE_TEXTURE2D(_WorleyMap, sampler_WorleyMap, IN.noiseUV * 2).a;
                 
-                float distanceFromCenter = length(IN.uv - float2(0.5, 0.5));
-                color.a *= 1.0 - smoothstep(0.2, 0.5, distanceFromCenter);
+                //Create a noise using erosion
+                half4 color = half4(1,1,1,1);
+                color.a = saturate(1 - Worley + (Perlin * 0.7 - Perlin2 * 0.3));
 
 
+                float distanceFromCenter = length((IN.uv - float2(0.5, 0.5)) * IN.objScale);
+                float radius = IN.objScale.x * 0.5; //Lihang's prefabs were all square quads.
+
+                color.a *= 1.0 - smoothstep(radius * 0.4, radius, distanceFromCenter);
+                color.a *= saturate(radius / 10.0);
                 return color;
             }
             ENDHLSL
