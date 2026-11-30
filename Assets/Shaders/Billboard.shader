@@ -47,6 +47,7 @@ Shader "Assets/Shader/Billboard.shader"
                 // 
                 float2 noiseUV : TEXCOORD1;
                 float2 objScale : TEXCOORD2;
+                float2 noiseTransform : TEXCOORD3;
             };
 
             // This macro declares _BaseMap as a Texture2D object.
@@ -91,6 +92,8 @@ Shader "Assets/Shader/Billboard.shader"
                 // // transformation.
                 OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
                 OUT.positionHCS = clip_pos;
+                //Leo: I added this to make texture move 
+                OUT.noiseTransform = world_pos.xy * 0.01;
                 return OUT;
             }
 
@@ -99,9 +102,10 @@ Shader "Assets/Shader/Billboard.shader"
                 // The SAMPLE_TEXTURE2D marco samples the texture with the given
                 // sampler.
                 //Leo: changed uv to noiseUV which is undoes transform scale.
-                float Perlin = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.noiseUV).a;
-                float Perlin2 = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.noiseUV * 5).a;
-                float Worley = 1 - SAMPLE_TEXTURE2D(_WorleyMap, sampler_WorleyMap, IN.noiseUV * 2).a;
+                float Perlin = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.noiseUV * 2 + IN.noiseTransform).a;
+                float Perlin2 = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, IN.noiseUV * 5 + IN.noiseTransform / 2).a;
+                float Worley = 1 - SAMPLE_TEXTURE2D(_WorleyMap, sampler_WorleyMap, IN.noiseUV * 2 + IN.noiseTransform * 2).a;
+                float Worley2 = 1 - SAMPLE_TEXTURE2D(_WorleyMap, sampler_WorleyMap, IN.noiseUV * 6 + IN.noiseTransform * 3).a;
                 
                 //Create a noise using erosion
                 half4 color = half4(1,1,1,1);
@@ -111,8 +115,9 @@ Shader "Assets/Shader/Billboard.shader"
                 float distanceFromCenter = length((IN.uv - float2(0.5, 0.5)) * IN.objScale);
                 float radius = IN.objScale.x * 0.5; //Lihang's prefabs were all square quads.
 
-                color.a *= 1.0 - smoothstep(radius * 0.4, radius, distanceFromCenter);
-                color.a *= saturate(radius / 10.0);
+                color.a = saturate(color.a - smoothstep(radius * 0.4, radius, distanceFromCenter) * (Worley2));
+                color.a *= 1 - smoothstep(radius * 0.4, radius, distanceFromCenter);
+                color.a *= saturate(radius / 20);
                 return color;
             }
             ENDHLSL
