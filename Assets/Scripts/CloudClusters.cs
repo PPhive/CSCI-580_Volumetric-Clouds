@@ -1,7 +1,7 @@
-using TreeEditor;
 using UnityEngine;
 
 //This script generates dedicated cloud prefabs with two perlin noises are sandwitched togther.
+//AI assistance used to debug in this script.
 public class CloudClusters : MonoBehaviour
 {
     [SerializeField]
