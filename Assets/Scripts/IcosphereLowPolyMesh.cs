@@ -22,6 +22,7 @@ public class IcosphereLowPolyMesh : MonoBehaviour
 
     // https://codemia.io/knowledge-hub/path/how_to_generate_a_subdivided_icosahedron
     // http://docs-hoffmann.de/ikos27042002.pdf
+    // https://blog.coredumping.com/subdivision-of-icosahedrons/
     static Mesh Subdivision(Mesh mesh) {
         Mesh newMesh = new Mesh();
         List<Vector3> newVerticesList = new List<Vector3>{};
