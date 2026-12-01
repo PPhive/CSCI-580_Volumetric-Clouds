@@ -117,7 +117,6 @@ Shader "Assets/Shader/Billboard.shader"
 
                 color.a = saturate(color.a - smoothstep(radius * 0.4, radius, distanceFromCenter) * (Worley2));
                 color.a *= 1 - smoothstep(radius * 0.4, radius, distanceFromCenter);
-                color.a *= saturate(radius / 20);
                 return color;
             }
             ENDHLSL
