@@ -226,10 +226,13 @@ Shader "Custom/RaymarchCloud"{
                 // Odd frequency ratios and offsets so the octaves don't line up with each other
                 float3 p = posWS * _ShapeScale;
                 float r = _ShapeRoughness;
-                float shape =         sqrt(WorleyInv(p)) 
-                            + r     * WorleyInv(p * 2.73 + float3(0.37, 0.11, 0.59))
-                            + r * r * WorleyInv(p * 6.11 + float3(0.71, 0.29, 0.13));
+                float shape =             sqrt(WorleyInv(p)) 
+                            + r *         WorleyInv(p * 2.73 + float3(0.37, 0.11, 0.59))
+                            + r * r *     WorleyInv(p * 6.11 + float3(0.71, 0.29, 0.13));
+                            //+ r * r * r * WorleyInv(p * 53.2 + float3(0.27, 0.53, 0.43)); Leo: I tried adding a 4th one but that makes game too laggy
                 shape /= (1.0 + r + r * r);
+                //shape /= (1.0 + r + r * r + r * r * r);
+
 
                 shape *= HeightGradient(posOS.y + 0.5);
                 shape *= cluster;

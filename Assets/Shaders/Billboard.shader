@@ -97,7 +97,7 @@ Shader "Assets/Shader/Billboard.shader"
                 // // transformation.
                 OUT.uv = TRANSFORM_TEX(IN.uv, _BaseMap);
                 OUT.positionHCS = clip_pos;
-                //Leo: I added this to make texture move 
+                //Leo: I added this to make each particle have different texture tiling.
                 OUT.noiseTransform = world_pos.xy * 0.01;
                 return OUT;
             }

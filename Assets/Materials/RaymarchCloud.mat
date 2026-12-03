@@ -144,10 +144,10 @@ Material:
     - _ClusterStrength: 0
     - _Cull: 2
     - _Cutoff: 0.5
-    - _DarknessThreshold: 0.133
+    - _DarknessThreshold: 0.42
     - _Density: 0.18
     - _DensityMultiplier: 1
-    - _DensityThreshold: 0.468
+    - _DensityThreshold: 0.563
     - _DetailAlbedoMapScale: 1
     - _DetailFadeDistance: 200
     - _DetailNormalMapScale: 1
@@ -164,7 +164,7 @@ Material:
     - _GlossyReflections: 0
     - _Invert: 0
     - _JitterStrength: 1
-    - _LightAbsorption: 1
+    - _LightAbsorption: 0.66
     - _LightMaxDistance: 30
     - _LightSteps: 6
     - _MaxSteps: 256

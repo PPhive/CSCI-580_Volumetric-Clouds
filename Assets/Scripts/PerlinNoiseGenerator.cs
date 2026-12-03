@@ -8,7 +8,7 @@ public class PerlinNoiseGenerator : MonoBehaviour
 
     [SerializeField]
     int resolution = 256;
-    int noiseResolution = 64;
+    //int noiseResolution = 64; We did the power thing instead but we might want to use this later for a different type of noise generation.
 
     [SerializeField]
     int perlinPowerA = 4;

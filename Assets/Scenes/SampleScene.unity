@@ -37,7 +37,7 @@ RenderSettings:
   m_ReflectionBounces: 1
   m_ReflectionIntensity: 1
   m_CustomReflection: {fileID: 0}
-  m_Sun: {fileID: 0}
+  m_Sun: {fileID: 410087040}
   m_UseRadianceAmbientProbe: 0
 --- !u!157 &3
 LightmapSettings:
@@ -617,7 +617,7 @@ PrefabInstance:
       objectReference: {fileID: 8925431059615240879, guid: abe7bc57ceb6b41a388fcd46f62e6402, type: 3}
     - target: {fileID: 3409184399847833078, guid: c2b28aafaf732f94e923fba2552d042d, type: 3}
       propertyPath: densityMultiplier
-      value: 0.1
+      value: 0.01
       objectReference: {fileID: 0}
     - target: {fileID: 4390072165576872681, guid: c2b28aafaf732f94e923fba2552d042d, type: 3}
       propertyPath: m_LocalScale.x
@@ -974,7 +974,7 @@ PrefabInstance:
       objectReference: {fileID: 8925431059615240879, guid: b4e5c51c1a95b204997992531513618b, type: 3}
     - target: {fileID: 3409184399847833078, guid: c2b28aafaf732f94e923fba2552d042d, type: 3}
       propertyPath: densityMultiplier
-      value: 0.1
+      value: 0.01
       objectReference: {fileID: 0}
     - target: {fileID: 4390072165576872681, guid: c2b28aafaf732f94e923fba2552d042d, type: 3}
       propertyPath: m_LocalScale.x
@@ -1077,12 +1077,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5459a957a0ac67e4d82745527d3789e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  gameObjects:
+  methods:
   - {fileID: 830912559}
   - {fileID: 289931898}
   - {fileID: 1709177009}
   - {fileID: 1469587771}
   - {fileID: 1416244981}
+  particles: []
+  resolution: 0
+  scale: 2
 --- !u!1 &1416244981 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5325125975246514202, guid: 14ecc78b95869e142b2dacbfb5fa2246, type: 3}

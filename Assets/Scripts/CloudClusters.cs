@@ -28,6 +28,7 @@ public class CloudClusters : MonoBehaviour
 
     void Start()
     {
+        transform.localScale = GameManager.instance.scale * Vector3.one;
         //Sets what particle will be used
         currentParticle = cloud_default;
 
