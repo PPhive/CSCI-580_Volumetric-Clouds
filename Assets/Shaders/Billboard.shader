@@ -71,6 +71,11 @@ Shader "Assets/Shader/Billboard.shader"
 
                 //Al-assisted
                 //-------------------------------------------
+                // | m00  m01  m02  tx |  Rotation, Scale, Translation
+                // | m10  m11  m12  ty |  First 3 columns: transformed local axes
+                // | m20  m21  m22  tz |  Column lengths: object scale magnitudes
+                // |  0    0    0    1 |  Homogeneous coordinates
+                //Lmao we actually learned this in class
                 float2 objScale = float2(length(UNITY_MATRIX_M._m00_m10_m20), length(UNITY_MATRIX_M._m01_m11_m21));
                 OUT.objScale = objScale;
                 OUT.noiseUV = IN.uv * objScale * 0.01;

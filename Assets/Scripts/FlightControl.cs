@@ -66,7 +66,7 @@ public class FlightControl : MonoBehaviour
         float TargetSpeed = 10;
         if (Input.GetKey(KeyCode.Space) || Input.GetKey(KeyCode.LeftShift))
         {
-            TargetSpeed += 10f;
+            TargetSpeed += 20f;
         }
         Speed = Mathf.Lerp(Speed, TargetSpeed, Time.deltaTime * 4f);
         transform.position += transform.forward * Time.deltaTime * Speed;

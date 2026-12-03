@@ -213,11 +213,12 @@ Shader "Custom/RaymarchCloud"{
                 float topFade = 1.0 - smoothstep(shells.y - 0.2, shells.y, height);
                 float cluster = bottomFade * topFade;
 
+                //Not in cluster? No render.
                 if (cluster <= 0)
                 {
                     return 0;   
                 }
-                //Not in cluster? No render.
+
 
                 float3 posWS = TransformObjectToWorld(posOS);
 
@@ -233,6 +234,7 @@ Shader "Custom/RaymarchCloud"{
                 shape *= HeightGradient(posOS.y + 0.5);
                 shape *= cluster;
 
+                //Leo: added a "core" to cloud clusters that detects thick parts. Lowering densityThreshhold when at the thicker part of a cloud
                 float coreBottomFade = smoothstep(shells.x, shells.x + 0.5, height);
                 float coreTopFade = 1.0 - smoothstep(shells.y - 0.5, shells.y, height);
                 float coreCluster = coreBottomFade * coreTopFade;
