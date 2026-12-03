@@ -144,7 +144,7 @@ Material:
     - _ClusterStrength: 0
     - _Cull: 2
     - _Cutoff: 0.5
-    - _DarknessThreshold: 0.42
+    - _DarknessThreshold: 0.21
     - _Density: 0.18
     - _DensityMultiplier: 1
     - _DensityThreshold: 0.563
