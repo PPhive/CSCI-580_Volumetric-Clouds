@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 
-//This 
+//This code is intended to generate perlin noises to be used for other scriptes.
 public class PerlinNoiseGenerator : MonoBehaviour
 {
     public static PerlinNoiseGenerator instance; 

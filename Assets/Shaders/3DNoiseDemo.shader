@@ -4,6 +4,7 @@ AI-generated code:
     Prompt: Generate a Unity URP shader to visualize
     a 3D Worley noise density texture.
     Purpose: Debug and visualize the 3D density field.
+    This won't be used for rendering the final volume, but rather for previewing the density texture in the editor.
 */
 
 Shader "Custom/DensityPreview"

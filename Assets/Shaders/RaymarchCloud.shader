@@ -187,11 +187,13 @@ Shader "Custom/RaymarchCloud"{
                 float bot = SAMPLE_TEXTURE2D_LOD(_ClusterBotTexture, sampler_ClusterBotTexture, uv, 0).r; //This one uses r for noise
                 float bubble = SAMPLE_TEXTURE2D_LOD(_ClusterBubbleTexture, sampler_ClusterBubbleTexture, posWS.xz * bubbleScale, 0).a;
                 
+                 //bot of cloud should be more flat so bot noise has less amplitude
                 bot = 0.3 * bot;
-                //top = top * _ClusterPerlinStrength + _ClusterPerlinHeight - (bubble - _ClusterBubbleHeight) * _ClusterBubbleStrength - (clustering * _ClusterStrength - _ClusterHeight);
-                //top = max(top * _ClusterPerlinStrength + _ClusterPerlinHeight, _ClusterHeight + 0.5 - clustering * _ClusterStrength) - bubble / 2;
+                 //Top of cloud should be more bumpy so top noise has more amplitude, it's also lifted by a flat amount to create bigger clusters.
                 top = pow((top + (1 - top2) * 0.5), 0.5) * _ClusterPerlinStrength + _ClusterPerlinHeight - 0.5;
 
+                //Bubble noise is used to create small bumps on the cloud surface. Without this the clusters would look too flat and regular.
+                //Worley noise instead of perlin cuz these bubbles however do need to be somewhat regular.
                 bubble = saturate(max((bubble * _ClusterBubbleStrength), _ClusterBubbleHeight));
                 bubble *= max(0, top - bot) * 0.2;
                 bot += bubble / 2;
