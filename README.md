@@ -3,8 +3,13 @@ This is a Unity project showcasing three different approaches to volumetric clou
 Players can view the clouds from all angles and fly around and through them using a basic flight simulation system.
 
 Controls:
+
   Roll – A / D
+  
   Pitch – W / S
+  
   Yaw – Q / E
+  
   Boost – Spacebar
+  
   Switch Cloud Rendering Method – Enter
